@@ -1,11 +1,44 @@
-import React from 'react';
+"use client";
 
-const page = () => {
-  return (
-    <div>
-      Home Page
-    </div>
-  );
-};
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { ArrowUpRight, Clock3, Flame, Star } from "lucide-react";
+import type { Workout } from "@/types/workout";
 
-export default page;
+const API = "https://api.abcz.workers.dev/api/fitlog";
+const FALLBACK = "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=900&q=85";
+
+export default function Home() {
+  const [workouts, setWorkouts] = useState<Workout[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let alive = true;
+    fetch(API).then(async (res) => {
+      if (!res.ok) throw new Error("Could not load workouts");
+      return res.json();
+    }).then((data) => {
+      const list = Array.isArray(data) ? data : data.data ?? data.workouts ?? [];
+      if (alive) setWorkouts(list);
+    }).catch(() => alive && setError("Workout list could not be loaded. Please try again."))
+      .finally(() => alive && setLoading(false));
+    return () => { alive = false; };
+  }, []);
+
+  return <main className="site-shell">
+    <section className="hero-panel">
+      <div className="hero-copy"><span className="eyebrow">WORKOUT LIBRARY</span><h1>TRAIN WITH INTENT.<br/>LOG EVERY SET.</h1><p>FitLog is a dark, no-nonsense gym companion: pick a lift, lock it into today&apos;s plan, and watch the week&apos;s work add up.</p><a className="primary-button" href="#library">BROWSE WORKOUTS <ArrowUpRight size={16}/></a></div>
+      <div className="hero-art"><Image src="/images/banner.png" alt="Strength training" fill priority sizes="(max-width: 700px) 90vw, 40vw"/></div>
+      <span className="hero-index">01 / TRAIN</span>
+    </section>
+    <section id="library" className="library-section"><div className="section-heading"><div><span className="eyebrow">PICK YOUR NEXT LIFT</span><h2>THE LIBRARY</h2><p>{workouts.length ? `${workouts.length} lifts covering every major muscle group..` : "A focused collection for every major muscle group."}</p></div><span className="library-count">{String(workouts.length).padStart(2,"0")} EXERCISES</span></div>
+      {loading ? <div className="loading-state">Loading workout library<span>...</span></div> : error ? <div className="loading-state">{error}</div> : <div className="workout-grid">{workouts.map((w) => <Link className="workout-card" href={`/workouts/${w.id}`} key={w.id}>
+        <div className="card-image"><img src={w.image || FALLBACK} alt={w.name} loading="lazy"/><span className="card-arrow"><ArrowUpRight size={18}/></span></div>
+        <div className="card-content"><div className="tag-row">{(w.category || []).slice(0,2).map((c)=><span className="tag" key={c}>{c}</span>)}</div><h3>{w.name}</h3><p>{w.description || w.equipment || "Strength training"}</p><div className="card-meta"><span><Clock3 size={13}/>{w.duration ?? 0} min</span><span><Flame size={13}/>{w.calories ?? 0} kcal</span><span><Star size={13}/>{w.rating ?? "—"}</span></div></div>
+      </Link>)}</div>}
+      {!loading && !error && workouts.length === 0 && <div className="loading-state">No workouts found.</div>}
+    </section>
+  </main>;
+}

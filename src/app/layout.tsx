@@ -4,6 +4,8 @@ import "./globals.css";
 import { Toaster } from "sonner";
 import Providers from "@/providers/FitLogProvider";
 import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
+import { Suspense } from "react";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -30,8 +32,11 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${inter.variable} ${oswald.variable}`}>
         <Providers>
-          <Navbar />
+          <Suspense fallback={<div className="min-h-[76px] border-b border-[#26282d]" />}>
+            <Navbar />
+          </Suspense>
           {children}
+          <Footer />
         </Providers>
 
         <Toaster position="top-right" richColors theme="dark" />
