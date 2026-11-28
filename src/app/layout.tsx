@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Oswald } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "sonner";
+import Providers from "@/providers/FitLogProvider";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -27,13 +28,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${inter.variable} ${oswald.variable}`}>
-        {children}
+        <Providers>{children}</Providers>
 
-        <Toaster
-          position="top-right"
-          richColors
-          theme="dark"
-        />
+        <Toaster position="top-right" richColors theme="dark" />
       </body>
     </html>
   );
